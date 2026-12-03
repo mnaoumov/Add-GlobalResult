@@ -48,7 +48,7 @@ if (Compare-Object $Global:LastResult @(@(1, 2), @(3, 4)))
 # don't know how to test it
 1..10 | % { sleep 1; $_ } | Out-Default
 
-Get-Process -Name explorer | Out-Default
+Get-Process -Id $PID | Out-Default
 if ($Global:LastResult -isnot [System.Diagnostics.Process])
 {
     throw "`$Global:LastResult extected to be System.Diagnostics.Process, actual: $($Global:LastResult.GetType())"
@@ -68,7 +68,7 @@ if ($Global:LastResult -ne @())
     throw "`$Global:LastResult extected to be @(), actual: $$Global:LastResult"
 }
 
-Get-Process -Name explorer | Format-List | Out-Default
+Get-Process -Id $PID | Format-List | Out-Default
 if ($Global:LastResult -isnot [System.Diagnostics.Process])
 {
     throw "`$Global:LastResult extected to be System.Diagnostics.Process, actual: $($Global:LastResult.GetType())"
