@@ -1,0 +1,51 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check that the tag matches the manifest version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $version = (Test-ModuleManifest -Path ./LastResult/LastResult.psd1).Version.ToString()
+          if ("v$version" -ne '${{ github.ref_name }}') {
+            throw "Tag ${{ github.ref_name }} does not match the manifest version $version."
+          }
+
+      - name: Test on PowerShell 7
+        shell: pwsh
+        run: pwsh -NoProfile -File ./test-last-result.ps1
+
+      - name: Test on Windows PowerShell 5.1
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./test-last-result.ps1
+
+      - name: Publish to the PowerShell Gallery
+        shell: pwsh
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+        run: |
+          if (-not $env:PSGALLERY_API_KEY) {
+            throw 'The PSGALLERY_API_KEY repository secret is not set.'
+          }
+          Publish-PSResource -Path ./LastResult -Repository PSGallery -ApiKey $env:PSGALLERY_API_KEY
+
+      - name: Create the GitHub release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create '${{ github.ref_name }}' --title '${{ github.ref_name }}' --generate-notes
