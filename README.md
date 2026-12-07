@@ -78,7 +78,13 @@ A name that is no longer in use, after a change of names or preset, drops its sa
 
 ## Installation
 
-Requires Windows PowerShell 5.1 or PowerShell 7.
+Requires Windows PowerShell 5.1 or PowerShell 7. Install it from the [PowerShell Gallery](https://www.powershellgallery.com/packages/LastResult), then add `Import-Module -Name LastResult` to `$PROFILE`:
+
+```powershell
+Install-Module -Name LastResult -Scope CurrentUser
+```
+
+Or install it from a clone:
 
 ```powershell
 git clone https://github.com/mnaoumov/Add-GlobalResult.git
