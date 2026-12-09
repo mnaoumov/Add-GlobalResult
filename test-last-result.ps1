@@ -108,6 +108,11 @@ Assert-True -Condition ($Global:LastResult -is [System.Diagnostics.Process]) -Me
 Invoke-Quietly { Get-Process | Select-Object -First 2 | Format-Table | Out-Default }
 Assert-True -Condition (($Global:LastResult -is [array]) -and ($Global:LastResult[0] -is [System.Diagnostics.Process])) -Message 'Format-Table keeps the objects'
 
+# A native command's output is captured when it is piped to Out-Default; at statement level it goes straight to the console.
+$nativeExe = (Get-Process -Id $PID).Path
+Invoke-Quietly { & $nativeExe -NoProfile -NonInteractive -Command "'n1'; 'n2'" | Out-Default }
+Assert-Same -Expected @('n1', 'n2') -Actual $Global:LastResult -Message 'native command output piped to Out-Default'
+
 # A command with no output, such as an assignment, changes nothing.
 $before = $Global:LastResult
 Invoke-Quietly { @() | Out-Default }
