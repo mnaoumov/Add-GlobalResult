@@ -115,6 +115,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test-last-result.ps1
 
 Last searched for similar tools on 2026-12-03.
 
+## Changelog
+
+All notable changes to this project will be documented in the [CHANGELOG](./CHANGELOG.md).
+
 ## Filing an issue (for AI agents and humans)
 
 Open issues through the [issue forms](https://github.com/mnaoumov/Add-GlobalResult/issues/new/choose), not as blank issues.
