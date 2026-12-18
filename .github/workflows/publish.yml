@@ -25,6 +25,35 @@ jobs:
             throw "Tag ${{ github.ref_name }} does not match the manifest version $version."
           }
 
+      - name: Take the release notes from CHANGELOG.md
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $lines = Get-Content -Path ./CHANGELOG.md
+          $start = -1
+          for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match "^##\s+\[?v?$([regex]::Escape($version))\]?(\s|$)") {
+              $start = $i + 1
+              break
+            }
+          }
+          if ($start -lt 0) {
+            throw "CHANGELOG.md has no entry for $version."
+          }
+          $end = $lines.Count
+          for ($i = $start; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^##\s') {
+              $end = $i
+              break
+            }
+          }
+          $notes = ($lines[$start..($end - 1)] -join "`n").Trim()
+          if (-not $notes) {
+            throw "The CHANGELOG.md entry for $version is empty."
+          }
+          Set-Content -Path "$env:RUNNER_TEMP/release-notes.md" -Value $notes -Encoding utf8NoBOM
+
       - name: Test on PowerShell 7
         shell: pwsh
         run: pwsh -NoProfile -File ./test-last-result.ps1
@@ -48,4 +77,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create '${{ github.ref_name }}' --title '${{ github.ref_name }}' --generate-notes
+        run: gh release create '${{ github.ref_name }}' --title '${{ github.ref_name }}' --notes-file "$env:RUNNER_TEMP/release-notes.md"
