@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The whole history and every tag: the release notes link the diff with the previous version.
+          fetch-depth: 0
 
       - name: Check that the tag matches the manifest version
         if: github.ref_type == 'tag'
@@ -52,6 +55,10 @@ jobs:
           if (-not $notes) {
             throw "The CHANGELOG.md entry for $version is empty."
           }
+          $tag = '${{ github.ref_name }}'
+          $previousTag = git tag --merged $tag --sort=-v:refname | Where-Object { $_ -ne $tag } | Select-Object -First 1
+          $diffPath = $previousTag ? "compare/$previousTag...$tag" : "commits/$tag"
+          $notes += "`n`n**Full Changelog**: https://github.com/$env:GITHUB_REPOSITORY/$diffPath"
           Set-Content -Path "$env:RUNNER_TEMP/release-notes.md" -Value $notes -Encoding utf8NoBOM
 
       - name: Test on PowerShell 7
